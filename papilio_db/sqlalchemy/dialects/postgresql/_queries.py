@@ -45,7 +45,8 @@ def upsert_many[T: Model](
     update: Sequence[InstrumentedAttribute[Any]],
 ) -> native.Insert:
     """Build one PostgreSQL upsert for models with the same assigned fields."""
-    stmt = native.insert(model).values(upsert_rows(rows))
+    values = upsert_rows(rows)
+    stmt = native.insert(model).values(values)
     return stmt.on_conflict_do_update(
         index_elements=keys,
         set_={field: stmt.excluded[column_key(field)] for field in update},

@@ -16,7 +16,9 @@ def distance(
     """Build Oracle's VECTOR_DISTANCE expression."""
     metric_args = ()
     if metric is not None:
-        token = literal_column(Metric(metric).value, type_=types.String())
+        string_type = types.String()
+        token = literal_column(Metric(metric).value, type_=string_type)
         metric_args = (token,)
-    expression = func.vector_distance(left, right, *metric_args, type_=types.Float())
+    float_type = types.Float()
+    expression = func.vector_distance(left, right, *metric_args, type_=float_type)
     return cast(ColumnElement[float | None], expression)

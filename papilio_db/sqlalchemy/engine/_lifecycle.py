@@ -21,7 +21,8 @@ def create_managed_async_engine(
 
 
 async def dispose_async_engine(engine: AsyncEngine) -> None:
-    disposal = create_task(engine.dispose())
+    cleanup = engine.dispose()
+    disposal = create_task(cleanup)
     try:
         await shield(disposal)
     except CancelledError:

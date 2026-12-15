@@ -2,6 +2,7 @@ try:
     from anyio import CancelScope
     from dishka import (
         AsyncContainer,
+        DependencyKey,
         FromDishka,
         Provider,
         Scope,
@@ -21,6 +22,7 @@ except ModuleNotFoundError as error:
 __all__ = [
     "AsyncContainer",
     "CancelScope",
+    "DependencyKey",
     "FromDishka",
     "NoFactoryError",
     "Provider",

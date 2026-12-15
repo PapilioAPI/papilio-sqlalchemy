@@ -117,21 +117,27 @@ def _compare_extensions(
         for name, candidates in extension_types.items():
             if isinstance(data_type, candidates):
                 extensions.add(name)
-        sequence = cast(Sequence | None, column.info.get(PERMUTESEQ_SEQUENCE))
+        value = column.info.get(PERMUTESEQ_SEQUENCE)
+        sequence = cast(Sequence | None, value)
         if sequence is not None:
             extensions.add("permuteseq")
             sequences[(sequence.schema or "", sequence.name)] = sequence
 
     operations: list[MigrateOperation] = []
     for name in sorted(extensions):
-        sql = str(CreateExtension(name).compile(dialect=connection.dialect))
-        operations.append(_InstallSQL(sql))
+        query = CreateExtension(name).compile(dialect=connection.dialect)
+        sql = str(query)
+        operation = _InstallSQL(sql)
+        operations.append(operation)
 
     for key in sorted(sequences):
         sequence = sequences[key]
         statement = CreateSequence(sequence, if_not_exists=True)
-        sql = str(statement.compile(dialect=connection.dialect))
-        operations.append(_InstallSQL(sql.replace(":", r"\:")))
+        compiled = statement.compile(dialect=connection.dialect)
+        sql = str(compiled)
+        escaped = sql.replace(":", "\\:")
+        action = _InstallSQL(escaped)
+        operations.append(action)
 
     upgrade.ops[:0] = operations
     return PriorityDispatchResult.CONTINUE

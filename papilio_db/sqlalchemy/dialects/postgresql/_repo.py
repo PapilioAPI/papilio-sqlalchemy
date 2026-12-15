@@ -21,9 +21,8 @@ class Repo[T: Model](ReturningRepo[T]):
         if not rows:
             return []
         stmt = update_from_values(self.model, rows, keys=keys, update=update)
-        result = await self.db.scalars(
-            stmt.returning(self.model), execution_options=POPULATE_EXISTING
-        )
+        returning = stmt.returning(self.model)
+        result = await self.db.scalars(returning, execution_options=POPULATE_EXISTING)
         return result.all()
 
     async def upsert(
@@ -47,7 +46,6 @@ class Repo[T: Model](ReturningRepo[T]):
         if not rows:
             return []
         stmt = upsert_many(self.model, rows, keys=keys, update=update)
-        result = await self.db.scalars(
-            stmt.returning(self.model), execution_options=POPULATE_EXISTING
-        )
+        returning = stmt.returning(self.model)
+        result = await self.db.scalars(returning, execution_options=POPULATE_EXISTING)
         return result.all()

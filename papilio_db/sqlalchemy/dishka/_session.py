@@ -6,7 +6,7 @@ from typing import Concatenate, get_type_hints
 from ..engine import AsyncSession
 from ..transactions import use_session
 from ._handler import SessionHandler
-from ._native import NoFactoryError, default_parse_dependency
+from ._native import DependencyKey, NoFactoryError, default_parse_dependency
 
 
 def session[Instance: SessionHandler, Result](
@@ -18,7 +18,8 @@ def session[Instance: SessionHandler, Result](
         raise TypeError("A session-scoped method must be async.")
 
     original = signature(method)
-    parameters = tuple(original.parameters.values())
+    values = original.parameters.values()
+    parameters = tuple(values)
     if not parameters or parameters[0].kind not in (
         Parameter.POSITIONAL_ONLY,
         Parameter.POSITIONAL_OR_KEYWORD,
@@ -26,16 +27,12 @@ def session[Instance: SessionHandler, Result](
         raise TypeError("A session-scoped method requires a positional receiver.")
 
     hints = get_type_hints(method, include_extras=True)
-    dependencies = {
-        parameter.name: key
-        for parameter in parameters
-        if (
-            key := default_parse_dependency(
-                parameter, hints.get(parameter.name, parameter.annotation)
-            )
-        )
-        is not None
-    }
+    dependencies: dict[str, DependencyKey] = {}
+    for parameter in parameters:
+        annotation = hints.get(parameter.name, parameter.annotation)
+        key = default_parse_dependency(parameter, annotation)
+        if key is not None:
+            dependencies[parameter.name] = key
     if parameters[0].name in dependencies or any(
         original.parameters[name].kind
         in (Parameter.VAR_POSITIONAL, Parameter.VAR_KEYWORD)

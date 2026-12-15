@@ -26,9 +26,12 @@ class ModelRepo[T: Model](QueryRepo):
                     break
 
     async def get_by_key(self, key: ColumnRef, value: object) -> T | None:
-        result = await self.db.execute(select(self.model).where(key == value))
+        statement = select(self.model).where(key == value)
+        result = await self.db.execute(statement)
         return result.scalar_one_or_none()
 
     async def get_by_keys(self, key: ColumnRef, keys: Sequence[object]) -> Sequence[T]:
-        result = await self.db.scalars(select(self.model).where(key.in_(keys)))
+        predicate = key.in_(keys)
+        statement = select(self.model).where(predicate)
+        result = await self.db.scalars(statement)
         return result.all()

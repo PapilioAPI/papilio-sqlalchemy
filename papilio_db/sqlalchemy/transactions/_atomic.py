@@ -15,7 +15,8 @@ async def atomic() -> AsyncGenerator[AsyncSession]:
         yield db
         return
 
-    async with _transaction(db.begin()):
+    transaction = db.begin()
+    async with _transaction(transaction):
         yield db
 
 
@@ -25,7 +26,8 @@ async def begin_nested() -> AsyncGenerator[AsyncSession]:
     db = current_session()
     if not db.in_transaction():
         raise RuntimeError("begin_nested requires an active transaction.")
-    async with _transaction(db.begin_nested()):
+    savepoint = db.begin_nested()
+    async with _transaction(savepoint):
         yield db
 
 
@@ -37,7 +39,8 @@ async def _transaction(transaction: AsyncSessionTransaction) -> AsyncGenerator[N
     except BaseException as error:
         # A cancelled AnyIO scope continues to cancel each await during rollback.
         with CancelScope(shield=True):
-            await transaction.__aexit__(type(error), error, error.__traceback__)
+            error_type = type(error)
+            await transaction.__aexit__(error_type, error, error.__traceback__)
         raise
     else:
         await transaction.__aexit__(None, None, None)

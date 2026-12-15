@@ -12,22 +12,23 @@ class Repo[T: Model](ModelRepo[T]):
     """Execute portable writes. Updates and deletes report native row counts."""
 
     async def create(self, row: T) -> int:
-        stmt = insert(self.model).values(row.asrow())
+        record = row.asrow()
+        stmt = insert(self.model).values(record)
         result = await self.db.execute(stmt, execution_options=PRESERVE_ROWCOUNT)
         return cast(CursorResult[Any], result).rowcount
 
     async def create_many(self, rows: Sequence[T]) -> int:
         """Return the number of input rows sent by a successful bulk insert."""
         if rows:
+            statement = insert(self.model)
             await self.db.execute(
-                insert(self.model),
-                [row.asrow() for row in rows],
-                execution_options=RENDER_NULLS,
+                statement, [row.asrow() for row in rows], execution_options=RENDER_NULLS
             )
         return len(rows)
 
     async def update_where(self, condition: ColumnElement[bool], change: T) -> int:
-        result = await self.db.execute(update_stmt(self.model, condition, change))
+        statement = update_stmt(self.model, condition, change)
+        result = await self.db.execute(statement)
         return cast(CursorResult[Any], result).rowcount
 
     async def update_by_key(self, key: ColumnRef, value: object, change: T) -> int:
@@ -37,7 +38,8 @@ class Repo[T: Model](ModelRepo[T]):
     async def update_by_keys(
         self, key: ColumnRef, keys: Sequence[object], change: T
     ) -> int:
-        count = await self.update_where(key.in_(keys), change)
+        predicate = key.in_(keys)
+        count = await self.update_where(predicate, change)
         return count
 
     async def delete_where(self, condition: ColumnElement[bool]) -> int:
@@ -50,5 +52,6 @@ class Repo[T: Model](ModelRepo[T]):
         return count
 
     async def delete_by_keys(self, key: ColumnRef, keys: Sequence[object]) -> int:
-        count = await self.delete_where(key.in_(keys))
+        predicate = key.in_(keys)
+        count = await self.delete_where(predicate)
         return count

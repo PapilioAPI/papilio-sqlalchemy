@@ -11,7 +11,8 @@ class ReturningRepo[T: Model](ModelRepo[T]):
     """Execute writes with native row-returning DML."""
 
     async def create(self, row: T) -> T:
-        stmt = insert(self.model).values(row.asrow()).returning(self.model)
+        record = row.asrow()
+        stmt = insert(self.model).values(record).returning(self.model)
         result = await self.db.execute(stmt)
         return result.scalar_one()
 
@@ -39,7 +40,8 @@ class ReturningRepo[T: Model](ModelRepo[T]):
     async def update_by_keys(
         self, key: ColumnRef, keys: Sequence[object], change: T
     ) -> Sequence[T]:
-        rows = await self.update_where(key.in_(keys), change)
+        predicate = key.in_(keys)
+        rows = await self.update_where(predicate, change)
         return rows
 
     async def delete_where(self, condition: ColumnElement[bool]) -> Sequence[T]:
@@ -55,5 +57,6 @@ class ReturningRepo[T: Model](ModelRepo[T]):
     async def delete_by_keys(
         self, key: ColumnRef, keys: Sequence[object]
     ) -> Sequence[T]:
-        rows = await self.delete_where(key.in_(keys))
+        predicate = key.in_(keys)
+        rows = await self.delete_where(predicate)
         return rows

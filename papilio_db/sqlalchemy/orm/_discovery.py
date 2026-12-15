@@ -18,16 +18,18 @@ def _discover_mappers(*sources: DiscoverySource) -> Iterator[Mapper[object]]:
 
 def discover_models(*sources: DiscoverySource) -> tuple[type[object], ...]:
     """Find mapped SQLAlchemy classes declared in the selected sources."""
-    return tuple(dict.fromkeys(mapper.class_ for mapper in _discover_mappers(*sources)))
+    unique = dict.fromkeys((mapper.class_ for mapper in _discover_mappers(*sources)))
+    return tuple(unique)
 
 
 def discover_metadata(*sources: DiscoverySource) -> tuple[schema.MetaData, ...]:
     """Return the distinct native metadata collections of discovered models."""
-    return tuple(
-        dict.fromkeys(
+    unique = dict.fromkeys(
+        (
             table.metadata
             for mapper in _discover_mappers(*sources)
             for table in mapper.tables
             if isinstance(table, schema.Table)
         )
     )
+    return tuple(unique)

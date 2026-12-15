@@ -43,15 +43,17 @@ def migration_metadata(
     sources = (
         [discover] if isinstance(discover, (str, Path, ModuleType)) else list(discover)
     )
-    sources.extend(_cli_sources())
+    cli_sources = _cli_sources()
+    sources.extend(cli_sources)
     if not sources:
         return metadata
 
     discovered = discover_metadata(*sources)
     if not discovered:
-        raise ValueError(
-            f"No mapped SQLAlchemy tables found in: {', '.join(map(str, sources))}"
-        )
+        names = map(str, sources)
+        listed = ", ".join(names)
+        raise ValueError(f"No mapped SQLAlchemy tables found in: {listed}")
 
     explicit = (metadata,) if isinstance(metadata, MetaData) else metadata or ()
-    return tuple(dict.fromkeys((*explicit, *discovered)))
+    unique = dict.fromkeys((*explicit, *discovered))
+    return tuple(unique)

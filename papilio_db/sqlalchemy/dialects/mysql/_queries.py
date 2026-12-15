@@ -18,6 +18,7 @@ def upsert_many[T: Model](
     model: type[T], rows: Sequence[T], *, update: Sequence[InstrumentedAttribute[Any]]
 ) -> native.Insert:
     """Build one insert with native ON DUPLICATE KEY UPDATE."""
-    stmt = native.insert(model).values(upsert_rows(rows))
+    values = upsert_rows(rows)
+    stmt = native.insert(model).values(values)
     names = (column_key(field) for field in update)
     return stmt.on_duplicate_key_update({name: stmt.inserted[name] for name in names})

@@ -62,4 +62,5 @@ def run_migrations(
     settings: dict[str, Any] = config.get_section(config.config_ini_section, {})
     if url is not None:
         settings["sqlalchemy.url"] = url
-    run(_connect(settings, configured))
+    connection = _connect(settings, configured)
+    run(connection)
