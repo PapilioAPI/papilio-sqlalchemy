@@ -4,26 +4,56 @@
     <img src="assets/banner-light.svg" width="540" alt="Papilio SQLAlchemy">
   </picture>
   <h1>Papilio SQLAlchemy</h1>
-  <p>SQLAlchemy engines, transactions, repositories and migrations.</p>
-
-[فارسی](README.fa.md) · [Verification plan](tests/README.md) · [MIT](LICENSE)
-
 </div>
 
-## Development status
+[فارسی](README.fa.md) · [Guides](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
-This private scaffold provides an importable package for Python 3.13+.
-The feature API is still in design.
+Build typed repositories on asynchronous sessions. Use native SQL expressions, dialect-specific bulk operations, transactions and optional Alembic migrations.
 
-[Existing implementation](https://github.com/PapilioAPI/papilio-db/tree/main/papilio_db/sqlalchemy)
+Use Mapped annotations to type character columns. Configure commit_on_success per session factory or call commit and rollback explicitly.
 
-## Local installation
+## Install from source
 
-Run these commands from the repository root in a virtual environment.
+Development build • Python >=3.13. Run in a virtual environment from the repository root.
 
 ```sh
-python -m pip install .
-python -c "import papilio_sqlalchemy"
+python -m pip install "papilio-helpers @ git+https://github.com/PapilioAPI/papilio-helpers.git@main" "papilio-sql @ git+https://github.com/PapilioAPI/papilio-sql.git@main" .
 ```
 
-A successful import exits silently.
+Git installs the related packages from their main branches. Pin each reference to a commit for reproducible builds.
+
+## Example
+
+```python
+from enum import Enum
+from typing import Literal
+from papilio_sqlalchemy.orm import Mapped, Model, col
+
+class Phase(Enum):
+    DRAFT = "draft"
+    SENT = "sent"
+
+class Message(Model):
+    __tablename__ = "messages"
+    id: Mapped[int] = col.Int(primary_key=True)
+    label: Mapped[Literal["note", "alert"]] = col.Char(16)
+    phase: Mapped[Phase] = col.Char(16)
+    note: Mapped[str | None] = col.Text(nullable=True)
+
+assert Message(note=None).asrow() == {"note": None}
+assert Message().asrow() == {}
+```
+
+Both columns use `VARCHAR(16)`. Literal narrows the static type. The enum stores its string value and reads back as a member. [Session lifetime and SQL NULL](docs/quickstart.md#session-lifetime).
+
+## Optional features
+
+`alembic`, `dishka`, `geo`, `pgvector`
+
+Example installation
+
+```sh
+python -m pip install "papilio-helpers @ git+https://github.com/PapilioAPI/papilio-helpers.git@main" "papilio-sql @ git+https://github.com/PapilioAPI/papilio-sql.git@main" ".[alembic]"
+```
+
+[Usage and configuration](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-sqlalchemy/issues)
