@@ -15,6 +15,7 @@ class SessionOptions(TypedDict, total=False):
     autoflush: bool
     autobegin: bool
     expire_on_commit: bool
+    autocommit: bool
     commit_on_success: bool
     close_resets_only: bool
     info: dict[str, object]
@@ -36,17 +37,19 @@ class AsyncSession(NativeAsyncSession):
         traceback: TracebackType | None,
     ) -> None:
         try:
-            if self.commit_on_success and type_ is None:
-                root = self.sync_session.get_transaction()
-                # Explicit transactions and savepoints belong to their caller.
-                if (
-                    root is not None
-                    and root.origin is SessionTransactionOrigin.AUTOBEGIN
-                    and not self.in_nested_transaction()
-                ):
-                    await self.commit()
+            if type_ is None and self.commit_on_success:
+                await self._commit_implicit()
         finally:
             await super().__aexit__(type_, value, traceback)
+
+    async def _commit_implicit(self) -> None:
+        # A manual commit or rollback ends the transaction. Only work started
+        # after that boundary can still be pending at scope exit.
+        root = self.sync_session.get_transaction()
+        if root is None or root.origin is not SessionTransactionOrigin.AUTOBEGIN:
+            return
+        if root.is_active and not self.in_nested_transaction():
+            await self.commit()
 
     async def ping(self) -> bool:
         """Check that the database responds through this session."""

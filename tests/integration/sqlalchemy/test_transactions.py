@@ -325,3 +325,66 @@ def test_dishka_commits_only_successful_requests(tmp_path: Path) -> None:
             assert await entries(engine) == [1]
 
     run(exercise())
+
+
+def test_scope_autocommit_preserves_manual_boundaries(tmp_path: Path) -> None:
+    async def exercise() -> None:
+        url = URL.create("sqlite+aiosqlite", database=str(tmp_path / "scope.db"))
+        provider = EngineProvider(url, session_options={"autocommit": True})
+        async with make_async_container(provider) as app:
+            engine = await app.get(Engine)
+            await prepare(engine)
+
+            async with app() as request:
+                db = await request.get(AsyncSession)
+                await add(db, 1)
+                await db.commit()
+                await add(db, 2)
+                await db.rollback()
+                await add(db, 3)
+                assert await entries(engine) == [1]
+            assert await entries(engine) == [1, 3]
+
+            with pytest.raises(OperationError):
+                async with app() as request:
+                    db = await request.get(AsyncSession)
+                    with transactions.use_session(db):
+                        await write(4)
+                    await add(db, 5)
+                    raise OperationError()
+            assert await entries(engine) == [1, 3, 4]
+
+            async with engine.session() as db:
+                await db.begin()
+                await add(db, 6)
+            async with engine.session() as db:
+                await add(db, 7)
+            assert await entries(engine) == [1, 3, 4, 7]
+
+    run(exercise())
+
+
+def test_autocommit_does_not_commit_an_open_savepoint(tmp_path: Path) -> None:
+    async def exercise() -> None:
+        url = URL.create("sqlite+aiosqlite", database=str(tmp_path / "nested.db"))
+        async with Engine(
+            url,
+            session_options={"autocommit": True},
+            connect_args={"autocommit": False},
+        ) as engine:
+            await prepare(engine)
+            async with engine.session() as db:
+                await add(db, 1)
+                await db.begin_nested()
+                await add(db, 2)
+            assert await entries(engine) == []
+
+    run(exercise())
+
+
+def test_conflicting_scope_options_are_rejected_at_setup() -> None:
+    with pytest.raises(ValueError, match="autocommit"):
+        Engine(
+            "sqlite+aiosqlite://",
+            session_options={"autocommit": True, "commit_on_success": False},
+        )

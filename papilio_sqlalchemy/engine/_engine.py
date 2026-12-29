@@ -18,11 +18,19 @@ class Engine:
         session_options: SessionOptions | None = None,
         **engine_options: Unpack[EngineOptions],
     ) -> None:
-        engine, self._owns_engine = create_managed_async_engine(source, engine_options)
-        self._native = engine
         options: SessionOptions = {"expire_on_commit": False}
         if session_options is not None:
             options.update(session_options)
+        # Resolve the scope policy once. Never forward the removed ORM flag
+        # to SQLAlchemy or change the connection's transaction isolation.
+        if "autocommit" in options:
+            enabled = options.pop("autocommit")
+            if options.get("commit_on_success", enabled) != enabled:
+                raise ValueError("autocommit and commit_on_success disagree")
+            options["commit_on_success"] = enabled
+
+        engine, self._owns_engine = create_managed_async_engine(source, engine_options)
+        self._native = engine
         self.session_factory = async_sessionmaker(
             engine, class_=AsyncSession, **options
         )
