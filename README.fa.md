@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img src="assets/banner-light.svg" width="540" alt="Papilio SQLAlchemy">
+    <img src="assets/banner-light.svg" width="1120" alt="Papilio SQLAlchemy">
   </picture>
   <h1>Papilio SQLAlchemy</h1>
 </div>
@@ -12,9 +12,9 @@
 
 نوع ستون متنی را با Mapped تعیین کنید. ثبت خودکار اختیاری است و commit و rollback صریح در دسترس می‌مانند.
 
-## نصب از سورس
+## نصب از کد محلی
 
-نسخهٔ توسعه • پایتون >=3.13. در محیط مجازی و از ریشهٔ مخزن اجرا کنید.
+پایتون >=3.13 · دستور را از ریشهٔ مخزن در یک محیط مجازی اجرا کنید.
 
 ```sh
 python -m pip install "papilio-helpers @ git+https://github.com/PapilioAPI/papilio-helpers.git@main" "papilio-sql @ git+https://github.com/PapilioAPI/papilio-sql.git@main" .
@@ -55,5 +55,9 @@ assert Message().asrow() == {}
 ```sh
 python -m pip install "papilio-helpers @ git+https://github.com/PapilioAPI/papilio-helpers.git@main" "papilio-sql @ git+https://github.com/PapilioAPI/papilio-sql.git@main" ".[alembic]"
 ```
+
+## بسته‌های مرتبط
+
+[`papilio-sql`](https://github.com/PapilioAPI/papilio-sql) · [`papilio-tortoise`](https://github.com/PapilioAPI/papilio-tortoise) · [`papilio-oxyde`](https://github.com/PapilioAPI/papilio-oxyde) · [همهٔ بسته‌های Papilio](https://github.com/PapilioAPI/papilio/blob/main/README.fa.md#ابزارهای-اکوسیستم)
 
 [راهنمای استفاده و تنظیمات](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-sqlalchemy/issues)

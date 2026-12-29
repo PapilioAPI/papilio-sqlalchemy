@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img src="assets/banner-light.svg" width="540" alt="Papilio SQLAlchemy">
+    <img src="assets/banner-light.svg" width="1120" alt="Papilio SQLAlchemy">
   </picture>
   <h1>Papilio SQLAlchemy</h1>
 </div>
@@ -12,9 +12,9 @@ Build typed repositories on asynchronous sessions. Use native SQL expressions, d
 
 Use Mapped annotations to type character columns. Configure commit_on_success per session factory or call commit and rollback explicitly.
 
-## Install from source
+## Install from a checkout
 
-Development build • Python >=3.13. Run in a virtual environment from the repository root.
+Python >=3.13 · Run from the repository root in a virtual environment.
 
 ```sh
 python -m pip install "papilio-helpers @ git+https://github.com/PapilioAPI/papilio-helpers.git@main" "papilio-sql @ git+https://github.com/PapilioAPI/papilio-sql.git@main" .
@@ -55,5 +55,9 @@ Example installation
 ```sh
 python -m pip install "papilio-helpers @ git+https://github.com/PapilioAPI/papilio-helpers.git@main" "papilio-sql @ git+https://github.com/PapilioAPI/papilio-sql.git@main" ".[alembic]"
 ```
+
+## Related packages
+
+[`papilio-sql`](https://github.com/PapilioAPI/papilio-sql) · [`papilio-tortoise`](https://github.com/PapilioAPI/papilio-tortoise) · [`papilio-oxyde`](https://github.com/PapilioAPI/papilio-oxyde) · [All Papilio packages](https://github.com/PapilioAPI/papilio#explore-the-ecosystem)
 
 [Usage and configuration](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-sqlalchemy/issues)
