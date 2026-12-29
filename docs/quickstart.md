@@ -69,8 +69,10 @@ The default is explicit commit. A successful exit can commit an implicit transac
 ```python
 from papilio_sqlalchemy import Engine
 
-engine = Engine("sqlite+aiosqlite://", session_options={"commit_on_success": True})
+engine = Engine("sqlite+aiosqlite://", session_options={"autocommit": True})
 ```
+
+The factory also accepts the original `commit_on_success` spelling. Use one spelling per factory. This policy leaves the driver's isolation level unchanged. It makes one decision on scope exit, so a series of writes can still roll back together.
 
 Use one `async with engine.session() as db` scope per unit of work. An exception leaving that scope discards uncommitted changes. A successful exit commits an active implicit transaction. An explicit `begin()` or savepoint remains the caller’s responsibility. A manual commit cannot be undone by a later exception. A statement after a manual rollback or commit can start another implicit transaction.
 
@@ -90,4 +92,4 @@ note: Mapped[str | None] = col.Field(
 
 ## Character columns
 
-Use the [model example](../README.md#example) with a string-valued Python enum or a string literal annotation. Both use a regular VARCHAR. The annotation is read when defining the model. Literal introduces no value check. Enum members use their values on write and are decoded on read. Stored values must have corresponding members to load as enums. No database ENUM or CHECK is created. Use the existing `col.Enum` when you need the native enum options.
+Use `col.Char(16)` with a string-valued Python enum or a string literal annotation. Both use a regular VARCHAR. The annotation is read when defining the model. Literal introduces no value check. Enum members use their values on write and are decoded on read. Stored values must have corresponding members to load as enums. No database ENUM or CHECK is created. Use the existing `col.Enum` when you need the native enum options.

@@ -5,7 +5,7 @@
   </picture>
   <h1>Papilio SQLAlchemy</h1>
   <p dir="ltr">
-    <a href="https://github.com/PapilioAPI/papilio-sqlalchemy/blob/main/CHANGELOG.md"><img alt="Repository version 0.0.1" src="https://img.shields.io/badge/version-0.0.1-2458B8"></a>
+    <a href="https://github.com/PapilioAPI/papilio-sqlalchemy/blob/main/CHANGELOG.md"><img alt="Repository version 0.0.2" src="https://img.shields.io/badge/version-0.0.2-2458B8"></a>
     <a href="https://pypi.org/project/papilio-sqlalchemy/"><img alt="PyPI" src="https://img.shields.io/pypi/v/papilio-sqlalchemy?color=2458B8"></a>
     <a href="https://t.me/papilio_framework"><img alt="Papilio Telegram channel" src="https://img.shields.io/badge/Telegram-Papilio-26A5E4?logo=telegram&amp;logoColor=white"></a>
     <a href="https://pypi.org/project/papilio-sqlalchemy/"><img alt="Python 3.13+" src="https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&amp;logoColor=white"></a>
@@ -23,7 +23,7 @@
 
 Build typed repositories on asynchronous sessions. Use native SQL expressions, dialect-specific bulk operations, transactions and optional Alembic migrations.
 
-Use Mapped annotations to type character columns. Configure commit_on_success per session factory or call commit and rollback explicitly.
+Use Mapped annotations to type character columns. Configure `autocommit` per session factory or call commit and rollback explicitly.
 
 ## Installation
 
@@ -72,7 +72,7 @@ if __name__ == "__main__":
     run(main())
 ```
 
-Both columns use `VARCHAR(16)`. Literal narrows the static type. The enum stores its string value and reads back as a member. [Session lifetime and SQL NULL](https://github.com/PapilioAPI/papilio-sqlalchemy/blob/main/docs/quickstart.md#session-lifetime).
+The example commits when the explicit transaction exits successfully. [Session lifetime and SQL NULL](https://github.com/PapilioAPI/papilio-sqlalchemy/blob/main/docs/quickstart.md#session-lifetime).
 
 ## Optional features
 

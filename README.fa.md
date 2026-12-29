@@ -5,7 +5,7 @@
   </picture>
   <h1>Papilio SQLAlchemy</h1>
   <p dir="ltr">
-    <a href="https://github.com/PapilioAPI/papilio-sqlalchemy/blob/main/CHANGELOG.md"><img alt="Repository version 0.0.1" src="https://img.shields.io/badge/version-0.0.1-2458B8"></a>
+    <a href="https://github.com/PapilioAPI/papilio-sqlalchemy/blob/main/CHANGELOG.md"><img alt="Repository version 0.0.2" src="https://img.shields.io/badge/version-0.0.2-2458B8"></a>
     <a href="https://pypi.org/project/papilio-sqlalchemy/"><img alt="PyPI" src="https://img.shields.io/pypi/v/papilio-sqlalchemy?color=2458B8"></a>
     <a href="https://t.me/papilio_framework"><img alt="Papilio Telegram channel" src="https://img.shields.io/badge/Telegram-Papilio-26A5E4?logo=telegram&amp;logoColor=white"></a>
     <a href="https://pypi.org/project/papilio-sqlalchemy/"><img alt="Python 3.13+" src="https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&amp;logoColor=white"></a>
@@ -82,7 +82,7 @@ if __name__ == "__main__":
 
 </div>
 
-ستون‌ها در دیتابیس `VARCHAR(16)` هستند. `Literal` فقط برای بررسی ایستای نوع است. مقدار متنی Enum ذخیره می‌شود و هنگام خواندن به عضو همان Enum تبدیل می‌شود. [ثبت تراکنش و رفتار NULL](https://github.com/PapilioAPI/papilio-sqlalchemy/blob/main/docs/quickstart.md#session-lifetime).
+در این مثال با پایان موفق تراکنش صریح، تغییرات ثبت می‌شوند. [ثبت تراکنش و رفتار NULL](https://github.com/PapilioAPI/papilio-sqlalchemy/blob/main/docs/quickstart.md#session-lifetime).
 
 ## امکانات اختیاری
 
